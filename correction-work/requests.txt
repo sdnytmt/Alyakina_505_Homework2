@@ -1,0 +1,17 @@
+curl -X GET http://localhost:8080/drinks
+curl -X POST -d "name=latte" -d "price=270" http://localhost:8080/drinks
+curl -X PUT "http://localhost:8080/drinks?id=3&name=raf&price=320"
+curl -X PATCH "http://localhost:8080/drinks?id=3&price=350"
+curl -X DELETE "http://localhost:8080/drinks?id=3"
+
+curl -X GET http://localhost:8080/desserts
+curl -X POST -d "name=eclair" -d "price=190" http://localhost:8080/desserts
+curl -X PUT "http://localhost:8080/desserts?id=3&name=tiramisu&price=310"
+curl -X PATCH "http://localhost:8080/desserts?id=3&price=330"
+curl -X DELETE "http://localhost:8080/desserts?id=3"
+
+curl -X GET http://localhost:8080/clients
+curl -X POST -d "name=Alina" -d "phone=89001112233" http://localhost:8080/clients
+curl -X PUT "http://localhost:8080/clients?id=3&name=Alina&phone=89004445566"
+curl -X PATCH "http://localhost:8080/clients?id=3&phone=89007778899"
+curl -X DELETE "http://localhost:8080/clients?id=3"
