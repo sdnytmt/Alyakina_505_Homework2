@@ -12,14 +12,9 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Общие помощники для сервлетов: определение типа клиента, forward / redirect,
- * flash-сообщения, корзина в сессии, JSON и логирование каждого ответа.
- */
 public final class Web {
     private static final Logger log = LoggerFactory.getLogger(Web.class);
 
-    /** Кто нас вызвал: fetch из JS, браузер или cURL-клиент. */
     public enum Mode { AJAX, HTML, TEXT }
 
     private Web() {
@@ -36,16 +31,12 @@ public final class Web {
         return Mode.TEXT;
     }
 
-    // ---------- ответы (каждый пишет строку в лог) ----------
-
-    /** FORWARD: серверная передача запроса на JSP, URL в браузере не меняется. */
     public static void forward(HttpServletRequest req, HttpServletResponse resp, String jsp)
             throws ServletException, IOException {
         logResponse(req, "FORWARD -> " + jsp);
         req.getRequestDispatcher("/WEB-INF/jsp/" + jsp).forward(req, resp);
     }
 
-    /** REDIRECT: ответ 302 + Location, браузер сам делает новый GET. */
     public static void redirect(HttpServletRequest req, HttpServletResponse resp, String path)
             throws IOException {
         logResponse(req, "REDIRECT -> " + path);
@@ -68,7 +59,6 @@ public final class Web {
         resp.getWriter().write(body);
     }
 
-    /** Ошибка в формате, подходящем клиенту: страница error.jsp, JSON или обычный текст. */
     public static void error(HttpServletRequest req, HttpServletResponse resp, int status, String message)
             throws ServletException, IOException {
         switch (mode(req)) {
@@ -91,14 +81,10 @@ public final class Web {
                 req.getSession(false) != null ? "yes" : "no", what);
     }
 
-    // ---------- сессия ----------
-
-    /** Flash-сообщение: показываем на следующей странице и сразу удаляем. */
     public static void flash(HttpServletRequest req, String message) {
         req.getSession().setAttribute("flash", message);
     }
 
-    /** Корзина текущего посетителя; создаётся при первом обращении. */
     @SuppressWarnings("unchecked")
     public static List<Integer> cart(HttpServletRequest req) {
         HttpSession session = req.getSession();
@@ -123,9 +109,6 @@ public final class Web {
         return session != null && Boolean.TRUE.equals(session.getAttribute(name));
     }
 
-    // ---------- утилиты ----------
-
-    /** Число из параметра или null, если параметра нет / это не число. */
     public static Integer parseInt(String value) {
         if (value == null) {
             return null;
@@ -137,7 +120,6 @@ public final class Web {
         }
     }
 
-    /** Экранирование для HTML (защита от XSS в скриптлетах). */
     public static String esc(String s) {
         if (s == null) {
             return "";
@@ -146,7 +128,6 @@ public final class Web {
                 .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
-    /** Строка в кавычках для JSON. */
     public static String quote(String s) {
         StringBuilder sb = new StringBuilder("\"");
         for (char c : (s == null ? "" : s).toCharArray()) {
