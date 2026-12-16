@@ -1,0 +1,52 @@
+# ===== ДЗ 3: cURL-команды (Tomcat на http://localhost:8080, приложение в корне "/") =====
+
+# --- Каталог ---
+# Текстовая версия (API-клиент), как в homework2
+curl -X GET http://localhost:8080/api/products
+
+# HTML-версия (браузер): форвард на products.jsp
+curl -X GET -H "Accept: text/html" http://localhost:8080/api/products
+
+# Добавление товара: ответ 302 + Location: /api/products (redirect)
+curl -X POST -d "name=MacBook Pro" http://localhost:8080/api/products -i
+
+# --- Пользователи (текст, как в homework2) ---
+curl -X GET "http://localhost:8080/api/users?id=1"
+curl -X PUT -d "name=Ivan" -d "email=ivan@test.com" "http://localhost:8080/api/users?id=1"
+curl -X PATCH -d "status=blocked" "http://localhost:8080/api/users?id=1"
+# HTML-профиль и 404 через error.jsp
+curl -H "Accept: text/html" "http://localhost:8080/api/users?id=1"
+curl -H "Accept: text/html" "http://localhost:8080/api/users?id=99" -i
+
+# --- Корзина лежит в сессии, поэтому нужен файл cookies (-c сохранить, -b передать) ---
+curl -c cart.txt -X POST -d "productId=1" http://localhost:8080/api/cart
+curl -b cart.txt -X POST -d "productId=5" http://localhost:8080/api/cart
+curl -b cart.txt -X GET http://localhost:8080/api/cart
+# AJAX-вариант: JSON вместо текста
+curl -b cart.txt -H "X-Requested-With: XMLHttpRequest" http://localhost:8080/api/cart
+curl -b cart.txt -X DELETE "http://localhost:8080/api/cart?productId=5"
+
+# --- Заказы (оформляются из корзины этой же сессии) ---
+curl -b cart.txt -X POST http://localhost:8080/api/orders
+curl -X GET http://localhost:8080/api/orders
+
+# --- Отзывы ---
+curl -X POST -d "productId=1" -d "text=good laptop" http://localhost:8080/api/reviews
+curl -X GET http://localhost:8080/api/reviews
+# Удаление без входа модератора -> 403
+curl -X DELETE "http://localhost:8080/api/reviews?id=1" -i
+# Вход модератора, затем удаление с кукой -> 200
+curl -c mod.txt -X POST -d "login=moderator" -d "password=moder" http://localhost:8080/login -i
+curl -b mod.txt -X DELETE "http://localhost:8080/api/reviews?id=1"
+
+# --- Админ-статистика ---
+# Без сессии -> 302 на /login
+curl -X GET http://localhost:8080/api/admin/stats -i
+# Логин администратора (создаёт сессию, смотрим Set-Cookie)
+curl -X POST -d "login=admin" -d "password=secret" http://localhost:8080/login -i -c cookies.txt
+# Неверный пароль -> 401 и форма входа
+curl -X POST -d "login=admin" -d "password=wrong" http://localhost:8080/login -i
+# Статистика с сессией (куки из cookies.txt)
+curl -X GET http://localhost:8080/api/admin/stats -b cookies.txt -i
+# Выход: сессия инвалидируется, 302 на /login
+curl -X GET http://localhost:8080/logout -b cookies.txt -i

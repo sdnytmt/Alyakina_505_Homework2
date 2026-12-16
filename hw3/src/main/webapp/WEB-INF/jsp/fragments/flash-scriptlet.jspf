@@ -1,0 +1,9 @@
+<%
+    Object flashMessage = session.getAttribute("flash");
+    if (flashMessage != null) {
+        session.removeAttribute("flash");
+%>
+    <div class="flash"><%= ru.itis.marketplace.util.Web.esc(String.valueOf(flashMessage)) %></div>
+<%
+    }
+%>

@@ -1,0 +1,8 @@
+<nav>
+    <a href="${pageContext.request.contextPath}/api/products">Каталог</a>
+    <a href="${pageContext.request.contextPath}/api/users?id=1">Профиль</a>
+    <a href="${pageContext.request.contextPath}/api/cart">Корзина</a>
+    <a href="${pageContext.request.contextPath}/api/orders">Заказы</a>
+    <a href="${pageContext.request.contextPath}/api/reviews">Отзывы</a>
+    <a href="${pageContext.request.contextPath}/api/admin/stats">Админка</a>
+</nav>

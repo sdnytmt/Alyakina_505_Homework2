@@ -1,0 +1,4 @@
+<c:if test="${not empty sessionScope.flash}">
+    <div class="flash"><c:out value="${sessionScope.flash}"/></div>
+    <c:remove var="flash" scope="session"/>
+</c:if>
